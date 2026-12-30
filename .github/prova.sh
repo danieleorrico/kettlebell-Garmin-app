@@ -40,4 +40,7 @@ t $D $D; foto spinta-corretta
 t $B; foto pausa
 t $D $D $I; foto scartata
 t $D $D $I; foto mobilita
+t $B $D $D $I
+# scheda elastici fino in fondo, saltando i recuperi
+t $D $I; for i in $(seq 1 60); do xdotool key $I; sleep 0.35; [ $((i % 6)) = 0 ] && foto elastici; done
 echo "messaggi del simulatore:"; cat $OUT/esecuzione.txt
