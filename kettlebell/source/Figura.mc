@@ -11,7 +11,8 @@ class Figura {
     const BRACCIO = 15.0;
     const AVAMBR = 14.0;
     const TORSO = 29.0;
-    const TESTA = 12.5;
+    const TESTA = 11.6;
+    const DISTKB = 9.2;   // dal manico al centro della palla
     const SPALLA = 9.5;   // semilarghezza spalle, vista di fronte
     const BACINO = 5.5;
 
@@ -28,10 +29,12 @@ class Figura {
     const LUCE = 0xFFB070;
     const FERRO = 0xC4C4C4;
     const SUOLO = 0x4A4A4A;
+    const TAPPETO = 0x2A3A4A;
 
     var mEx = -1;
     var mFisso;
     var mFoto;
+    var mVel;
     var mTot = 0;
     var mP;            // valori interpolati
     var mCiclo = 0.0;  // 0..1 posizione nel ciclo
@@ -57,6 +60,7 @@ class Figura {
     var mKbP = [0.0, 0.0];
 
     // Ingombro sull'intero ciclo, per centrare e scalare
+    var mKs = 1.0;     // ingrandimento della palla nella vista dall'alto
     var mMinX = 0.0;
     var mMaxX = 0.0;
     var mMaxY = 0.0;
@@ -83,7 +87,37 @@ class Figura {
         for (var i = 0; i < mFoto.size(); i++) {
             mTot += durata(i);
         }
+        tangenti();
         misura();
+    }
+
+    // Velocita' di ogni valore in ogni fotogramma chiave: zero dove ci si ferma, altrimenti
+    // la media tra prima e dopo. Cosi' il movimento passa dai fotogrammi senza scatti.
+    function tangenti() {
+        var n = mFoto.size();
+        mVel = new [n];
+        for (var i = 0; i < n; i++) {
+            var v = new [15];
+            var prima = mFoto[(i + n - 1) % n];
+            var qui = mFoto[i];
+            var dopo = mFoto[(i + 1) % n];
+            var arriva = prima[15] % 10;
+            var parte = qui[15] % 10;
+            var mosso = (arriva == 1 || arriva == 3) && parte >= 2;
+            var t1 = durata((i + n - 1) % n).toFloat();
+            var t2 = durata(i).toFloat();
+            for (var j = 0; j < 15; j++) {
+                v[j] = 0.0;
+                if (mosso) {
+                    var d1 = (qui[j] - prima[j]) / t1;
+                    var d2 = (dopo[j] - qui[j]) / t2;
+                    if (d1 * d2 > 0) {
+                        v[j] = 3.0 * (t1 + t2) / ((2.0 * t2 + t1) / d1 + (t2 + 2.0 * t1) / d2);
+                    }
+                }
+            }
+            mVel[i] = v;
+        }
     }
 
     function durata(i) {
@@ -91,6 +125,13 @@ class Figura {
     }
 
     function misura() {
+        if (mFisso[0] == 2) {
+            // riquadro fisso: tappetino e braccio aperto
+            mMinX = -31.0;
+            mMaxX = 55.0;
+            mMaxY = 100.0;
+            return;
+        }
         mMinX = 1000.0;
         mMaxX = -1000.0;
         mMaxY = 0.0;
@@ -106,7 +147,7 @@ class Figura {
             ingombro(mPiL, 8.0);
             ingombro(mAnca, 6.0);
         }
-        if (mFisso[5] == 1) {
+        if (mFisso[3] == 1) {
             if (mMaxX < 45.0) {
                 mMaxX = 45.0;
             }
@@ -142,26 +183,20 @@ class Figura {
         if (f > 1.0) {
             f = 1.0;
         }
-        var tipo = a[15] % 10;
-        if (tipo == 0) {
-            f = (1.0 - Math.cos(f * Math.PI)) / 2.0;
-        } else if (tipo == 1) {
-            f = f * f * (1.5 - 0.5 * f);
-        } else if (tipo == 2) {
-            var g = 1.0 - f;
-            f = 1.0 - g * g * (1.5 - 0.5 * g);
-        }
+        var va = mVel[i];
+        var vb = mVel[(i + 1) % n];
+        var g = 1.0 - f;
+        var hb = f * f * (3.0 - 2.0 * f);
+        var ka = f * g * g * durata(i);
+        var kb = f * f * g * durata(i);
         for (var j = 0; j < 15; j++) {
-            mP[j] = a[j] + (b[j] - a[j]) * f;
+            mP[j] = a[j] + (b[j] - a[j]) * hb + va[j] * ka - vb[j] * kb;
         }
-        if (mFisso[5] == 3) {
+        if (mFisso[3] == 3) {
             // passo dell'affondo: il piede che si sposta si stacca da terra
             var alto = 5.0 * Math.sin(f * Math.PI);
-            if (b[8] > 10 || a[8] > 10) {
-                mP[9] += alto;
-            }
-            if (b[11] > 10 || a[11] > 10) {
-                mP[12] += alto;
+            if (a[8] != b[8]) {
+                mP[a[8] + b[8] > 0 ? 9 : 12] += alto;
             }
         }
         giunti();
@@ -173,24 +208,24 @@ class Figura {
         out[1] = orig[1] - lung * Math.cos(r);
     }
 
-    // Articolazione intermedia (gomito o ginocchio) tra p e q.
-    function snodo(p, q, l1, l2, segno, out) {
+    // Ginocchio tra anca p e caviglia q, piegato in avanti.
+    function ginocchio(p, q, out) {
         var dx = q[0] - p[0];
         var dy = q[1] - p[1];
         var d = Math.sqrt(dx * dx + dy * dy);
         if (d < 1.0) {
             d = 1.0;
         }
-        if (d > l1 + l2) {
-            d = l1 + l2;
+        if (d > COSCIA + STINCO) {
+            d = COSCIA + STINCO;
         }
-        var a = (l1 * l1 - l2 * l2 + d * d) / (2.0 * d);
-        var h2 = l1 * l1 - a * a;
-        var h = h2 > 0 ? Math.sqrt(h2) : 0.0;
+        var h2 = COSCIA * COSCIA - d * d / 4.0;
+        // il +2 ammorbidisce l'arrivo a gamba tesa, dove il ginocchio altrimenti scatterebbe
+        var h = h2 > 0 ? Math.sqrt(h2 + 2.0) - 1.414 : 0.0;
         dx = dx / d;
         dy = dy / d;
-        out[0] = p[0] + dx * a - dy * h * segno;
-        out[1] = p[1] + dy * a + dx * h * segno;
+        out[0] = p[0] + dx * d / 2.0 - dy * h;
+        out[1] = p[1] + dy * d / 2.0 + dx * h;
     }
 
     function giunti() {
@@ -202,8 +237,11 @@ class Figura {
         mAnca[1] = mP[1].toFloat();
         var lt = TORSO;
         var rt = r;
-        if (fronte) {
+        var scala = 1.0;
+        if (mFisso[0] == 1) {
             lt = TORSO * mP[3] / 100.0;
+        } else if (mFisso[0] == 2) {
+            scala = mP[3] / 100.0;
         } else {
             rt = (mP[2] + mP[3]) * Math.PI / 180.0;
         }
@@ -223,37 +261,44 @@ class Figura {
         mAnN[1] = mAnca[1];
         mAnL[0] = mAnca[0] - ba;
         mAnL[1] = mAnca[1];
-        var lb = BRACCIO + AVAMBR;
-        polare(mSpN, mP[4], lb * mP[5] / 100.0, mMaN);
-        polare(mSpL, mP[6], lb * mP[7] / 100.0, mMaL);
-        snodo(mSpN, mMaN, BRACCIO, AVAMBR, mFisso[1], mGoN);
-        snodo(mSpL, mMaL, BRACCIO, AVAMBR, mFisso[2], mGoL);
-        if (mFisso[6] == 1) {
+        polare(mSpN, mP[4], BRACCIO * scala, mGoN);
+        polare(mGoN, mP[5], AVAMBR * scala, mMaN);
+        polare(mSpL, mP[6], BRACCIO, mGoL);
+        polare(mGoL, mP[7], AVAMBR, mMaL);
+
+        var gambe = mFisso[4];
+        if (gambe == 1 || gambe == 3) {
             polare(mAnN, mP[8], (COSCIA + STINCO) * mP[9] / 100.0, mPiN);
-            polare(mAnL, mP[11], (COSCIA + STINCO) * mP[12] / 100.0, mPiL);
         } else {
             mPiN[0] = mP[8].toFloat();
             mPiN[1] = mP[9].toFloat();
+        }
+        if (gambe == 1) {
+            polare(mAnL, mP[11], (COSCIA + STINCO) * mP[12] / 100.0, mPiL);
+        } else {
             mPiL[0] = mP[11].toFloat();
             mPiL[1] = mP[12].toFloat();
         }
-        if (mFisso[6] == 2) {
-            mGiN[0] = 9.5;
-            mGiN[1] = 22.0;
-            mGiL[0] = -9.5;
-            mGiL[1] = 22.0;
+        if (fronte) {
+            // di fronte le cosce vengono verso chi guarda: il ginocchio e' dato, non calcolato
+            mGiN[0] = mP[10].toFloat();
+            mGiN[1] = 25.0;
+            mGiL[0] = mP[13].toFloat();
+            mGiL[1] = 25.0;
         } else {
-            snodo(mAnN, mPiN, COSCIA, STINCO, 1, mGiN);
-            snodo(mAnL, mPiL, COSCIA, STINCO, fronte ? -1 : 1, mGiL);
+            ginocchio(mAnN, mPiN, mGiN);
+            ginocchio(mAnL, mPiL, mGiL);
         }
-        if (mFisso[3] == 1) {
+        if (mFisso[1] == 1) {
             mKbM[0] = mMaN[0];
             mKbM[1] = mMaN[1];
         } else {
             mKbM[0] = (mMaN[0] + mMaL[0]) / 2.0;
             mKbM[1] = (mMaN[1] + mMaL[1]) / 2.0;
         }
-        polare(mKbM, mP[14], 10.5, mKbP);
+        // dall'alto la palla si avvicina a chi guarda quando il braccio sale
+        mKs = 1.0 + (1.0 - scala) * 0.2;
+        polare(mKbM, mP[14], DISTKB * (scala > 0.3 ? scala : 0.3), mKbP);
     }
 
     // --- Disegno ----------------------------------------------------------
@@ -271,17 +316,28 @@ class Figura {
         return v < 1 ? 1 : v;
     }
 
-    function osso(dc, p, q, w, colore) {
-        var x1 = px(p[0]);
-        var y1 = py(p[1]);
-        var x2 = px(q[0]);
-        var y2 = py(q[1]);
-        var l = lar(w);
+    function cerchio(dc, p, r) {
+        dc.fillCircle(px(p[0]), py(p[1]), lar(r));
+    }
+
+    // Segmento del corpo: largo w1 in p e w2 in q, con le estremita' tonde.
+    function osso(dc, p, q, w1, w2, colore) {
         dc.setColor(colore, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(l);
-        dc.drawLine(x1, y1, x2, y2);
-        dc.fillCircle(x1, y1, l / 2);
-        dc.fillCircle(x2, y2, l / 2);
+        var dx = q[0] - p[0];
+        var dy = q[1] - p[1];
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d > 0.5) {
+            var nx = -dy / d / 2.0;
+            var ny = dx / d / 2.0;
+            dc.fillPolygon([
+                [px(p[0] + nx * w1), py(p[1] + ny * w1)],
+                [px(q[0] + nx * w2), py(q[1] + ny * w2)],
+                [px(q[0] - nx * w2), py(q[1] - ny * w2)],
+                [px(p[0] - nx * w1), py(p[1] - ny * w1)]
+            ]);
+        }
+        cerchio(dc, p, w1 / 2.0);
+        cerchio(dc, q, w2 / 2.0);
     }
 
     function verso(p, q, f) {
@@ -290,9 +346,16 @@ class Figura {
 
     function gamba(dc, anca, gin, piede, gradi, segno, vicina) {
         var pelle = vicina ? PELLE : PELLE2;
-        osso(dc, anca, gin, 8.5, pelle);
-        osso(dc, gin, piede, 6.5, pelle);
-        osso(dc, anca, verso(anca, gin, 0.55), 10.0, vicina ? SHORT : SHORT2);
+        var seduto = mFisso[4] == 2;
+        if (!seduto) {
+            osso(dc, gin, piede, 6.8, 4.4, pelle);
+        }
+        osso(dc, anca, gin, 10.0, 7.0, pelle);
+        osso(dc, anca, verso(anca, gin, 0.6), 10.8, 9.2, vicina ? SHORT : SHORT2);
+        if (seduto) {
+            // seduto di fronte: gli stinchi sono davanti alle cosce
+            osso(dc, gin, piede, 7.4, 4.8, pelle);
+        }
         // scarpa
         var tacco;
         var punta;
@@ -300,39 +363,45 @@ class Figura {
             var r = gradi * Math.PI / 180.0;
             var c = Math.cos(r);
             var s = Math.sin(r);
-            tacco = [piede[0] - 2.0 * c + 1.2 * s, piede[1] - 2.0 * s - 1.2 * c];
-            punta = [piede[0] + 7.5 * c + 1.2 * s, piede[1] + 7.5 * s - 1.2 * c];
+            tacco = [piede[0] - 1.8 * c + 1.6 * s, piede[1] - 1.8 * s - 1.6 * c];
+            punta = [piede[0] + 7.5 * c + 2.0 * s, piede[1] + 7.5 * s - 2.0 * c];
         } else {
-            tacco = [piede[0], piede[1] - 0.8];
-            punta = [piede[0] + 3.5 * segno, piede[1] - 1.4];
+            tacco = [piede[0], piede[1] - 1.0];
+            punta = [piede[0] + 3.0 * segno, piede[1] - 1.6];
         }
-        osso(dc, tacco, punta, 5.0, vicina ? SCARPE : SCARPE2);
+        osso(dc, tacco, punta, 5.0, 4.0, vicina ? SCARPE : SCARPE2);
     }
 
     function braccio(dc, spalla, gomito, mano, vicino) {
         var pelle = vicino ? PELLE : PELLE2;
-        osso(dc, spalla, gomito, 6.0, pelle);
-        osso(dc, gomito, mano, 5.0, pelle);
-        dc.fillCircle(px(mano[0]), py(mano[1]), lar(3.1));
-        osso(dc, spalla, verso(spalla, gomito, 0.3), 7.0, vicino ? MAGLIA : MAGLIA2);
+        osso(dc, spalla, gomito, 6.4, 5.0, pelle);
+        osso(dc, gomito, mano, 5.0, 3.8, pelle);
+        cerchio(dc, mano, 2.8);
+        osso(dc, spalla, verso(spalla, gomito, 0.42), 7.4, 6.8, vicino ? MAGLIA : MAGLIA2);
     }
 
     function busto(dc) {
         if (mFisso[0] == 0) {
-            osso(dc, mAnca, mCollo, 12.0, MAGLIA);
-            osso(dc, mAnca, verso(mAnca, mCollo, 0.12), 12.0, SHORT);
-            osso(dc, mCollo, verso(mCollo, mTestaP, 0.6), 5.5, PELLE);
+            osso(dc, mCollo, verso(mCollo, mTestaP, 0.6), 5.4, 4.8, PELLE);
+            var vita = verso(mAnca, mCollo, 0.35);
+            osso(dc, vita, verso(mAnca, mCollo, 0.84), 9.6, 12.4, MAGLIA);
+            osso(dc, mAnca, vita, 11.0, 9.6, MAGLIA);
+            osso(dc, mAnca, verso(mAnca, mCollo, 0.1), 11.2, 10.8, SHORT);
         } else {
-            osso(dc, mCollo, verso(mCollo, mTestaP, 0.6), 6.0, PELLE);
+            osso(dc, mCollo, verso(mCollo, mTestaP, 0.6), 5.6, 5.0, PELLE);
+            var bx = mSpN[0] - mSpL[0];
+            var by = mSpN[1] - mSpL[1];
             dc.setColor(MAGLIA, Graphics.COLOR_TRANSPARENT);
             dc.fillPolygon([
-                [px(mSpN[0]), py(mSpN[1])],
-                [px(mAnca[0] + 7.0), py(mAnca[1] + 1.0)],
-                [px(mAnca[0] - 7.0), py(mAnca[1] + 1.0)],
-                [px(mSpL[0]), py(mSpL[1])]
+                [px(mSpN[0]), py(mSpN[1] + 2.0)],
+                [px(mSpN[0] - bx * 0.08), py(mSpN[1] - by * 0.08 - 9.0)],
+                [px(mAnca[0] + 6.6), py(mAnca[1] + 1.0)],
+                [px(mAnca[0] - 6.6), py(mAnca[1] + 1.0)],
+                [px(mSpL[0] + bx * 0.08), py(mSpL[1] + by * 0.08 - 9.0)],
+                [px(mSpL[0]), py(mSpL[1] + 2.0)]
             ]);
-            osso(dc, mSpN, mSpL, 7.0, MAGLIA);
-            osso(dc, [mAnca[0] - 4.0, mAnca[1] + 1.0], [mAnca[0] + 4.0, mAnca[1] + 1.0], 9.0, SHORT);
+            osso(dc, mSpN, mSpL, 6.4, 6.4, MAGLIA);
+            osso(dc, [mAnca[0] - 3.4, mAnca[1] + 1.0], [mAnca[0] + 3.4, mAnca[1] + 1.0], 8.4, 8.4, SHORT);
         }
     }
 
@@ -344,13 +413,14 @@ class Figura {
             // avanti = perpendicolare all'asse della testa
             var ax = mSu[1];
             var ay = -mSu[0];
-            dc.fillCircle(px(x - ax * 0.9 + mSu[0] * 1.3), py(y - ay * 0.9 + mSu[1] * 1.3), lar(7.1));
+            cerchio(dc, [x - ax * 0.9 + mSu[0] * 1.2, y - ay * 0.9 + mSu[1] * 1.2], 6.5);
             dc.setColor(PELLE, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(px(x + ax * 1.5 - mSu[0] * 1.0), py(y + ay * 1.5 - mSu[1] * 1.0), lar(6.3));
+            cerchio(dc, [x + ax * 1.2 - mSu[0] * 0.9, y + ay * 1.2 - mSu[1] * 0.9], 5.7);
+            cerchio(dc, [x + ax * 6.6 - mSu[0] * 0.8, y + ay * 6.6 - mSu[1] * 0.8], 1.3);
         } else {
-            dc.fillCircle(px(x + mSu[0] * 1.3), py(y + mSu[1] * 1.3), lar(7.5));
+            cerchio(dc, [x + mSu[0] * 1.2, y + mSu[1] * 1.2], 6.7);
             dc.setColor(PELLE, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(px(x - mSu[0] * 1.2), py(y - mSu[1] * 1.2), lar(6.4));
+            cerchio(dc, [x - mSu[0] * 1.0, y - mSu[1] * 1.0], 5.8);
         }
     }
 
@@ -361,20 +431,33 @@ class Figura {
         var x = px(mKbP[0]);
         var y = py(mKbP[1]);
         dc.setColor(FERRO, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(lar(2.6));
-        dc.drawCircle(px(mKbM[0] + dx * 3.2), py(mKbM[1] + dy * 3.2), lar(4.3));
+        dc.setPenWidth(lar(2.3 * mKs));
+        dc.drawCircle(px(mKbM[0] + dx * 3.0), py(mKbM[1] + dy * 3.0), lar(4.0 * mKs));
         dc.setColor(PALLA, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x, y, lar(7.3));
+        dc.fillCircle(x, y, lar(6.4 * mKs));
         dc.setColor(LUCE, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x - lar(2.2), y - lar(2.4), lar(1.7));
+        dc.fillCircle(x - lar(2.0), y - lar(2.2), lar(1.5));
     }
 
     function scena(dc) {
+        if (mFisso[0] == 2) {
+            // tappetino visto dall'alto
+            var xa = px(-17.0);
+            var xb = px(17.0);
+            if (xa > xb) {
+                var scambio = xa;
+                xa = xb;
+                xb = scambio;
+            }
+            dc.setColor(TAPPETO, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(xa, py(100.0), xb - xa, py(1.0) - py(100.0), lar(4.0));
+            return;
+        }
         dc.setColor(0x1D1D1D, Graphics.COLOR_TRANSPARENT);
-        dc.fillEllipse(px((mMinX + mMaxX) / 2.0), py(-0.5), lar((mMaxX - mMinX) * 0.42), lar(3.2));
+        dc.fillEllipse(px((mMinX + mMaxX) / 2.0), py(-0.5), lar((mMaxX - mMinX) * 0.42), lar(3.0));
         dc.setColor(SUOLO, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
-        if (mFisso[5] == 2) {
+        if (mFisso[3] == 2) {
             // tratti che scorrono all'indietro alla velocita' del piede in appoggio
             for (var i = -2; i <= 2; i++) {
                 var x = i * 23.0 - mCiclo * 46.0;
@@ -388,36 +471,21 @@ class Figura {
         } else {
             dc.drawLine(px(mMinX - 3.0), py(-1.0), px(mMaxX + 3.0), py(-1.0));
         }
-        if (mFisso[5] == 1) {
+        if (mFisso[3] == 1) {
             dc.setColor(0x8A6A4A, Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(lar(3.0));
-            dc.drawLine(px(23.0), py(72.0), px(45.0), py(72.0));
-            dc.drawLine(px(43.5), py(72.0), px(43.5), py(0.0));
+            dc.drawLine(px(24.0), py(74.5), px(45.0), py(74.5));
+            dc.drawLine(px(43.5), py(74.5), px(43.5), py(0.0));
         }
     }
 
-    // Persona sdraiata vista dalla testa (croci): sezione del busto, braccia ai lati.
-    function sdraiato(dc) {
-        osso(dc, [7.0, 6.0], [9.0, 25.0], 8.0, SHORT2);
-        osso(dc, [-7.0, 6.0], [-9.0, 25.0], 8.0, SHORT2);
-        dc.setColor(MAGLIA, Graphics.COLOR_TRANSPARENT);
-        dc.fillEllipse(px(0.0), py(8.0), lar(12.0), lar(7.0));
-        mSpN[1] = 9.0;
-        mSpL[1] = 9.0;
-        polare(mSpN, mP[4], 29.0 * mP[5] / 100.0, mMaN);
-        polare(mSpL, mP[6], 29.0 * mP[7] / 100.0, mMaL);
-        snodo(mSpN, mMaN, BRACCIO, AVAMBR, -1, mGoN);
-        snodo(mSpL, mMaL, BRACCIO, AVAMBR, 1, mGoL);
-        mKbM[0] = mMaN[0];
-        mKbM[1] = mMaN[1];
-        polare(mKbM, mP[14], 10.5, mKbP);
-        braccio(dc, mSpL, mGoL, mMaL, false);
-        kettlebell(dc);
-        braccio(dc, mSpN, mGoN, mMaN, true);
-        dc.setColor(CAPELLI, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(px(0.0), py(8.5), lar(7.1));
+    // Mani sopra il manico
+    function mani(dc) {
         dc.setColor(PELLE, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(px(0.0), py(12.5), lar(3.6));
+        cerchio(dc, mMaN, 2.8);
+        if (mFisso[1] == 0) {
+            cerchio(dc, mMaL, 2.8);
+        }
     }
 
     // Disegna l'esercizio dentro un riquadro largo w e alto h, col suolo a yb.
@@ -435,67 +503,44 @@ class Figura {
         mOx = cx - mDir * mS * (mMinX + mMaxX) / 2.0;
         mOy = yb.toFloat();
         scena(dc);
-        if (mFisso[0] == 2) {
-            sdraiato(dc);
-            return;
-        }
-        var ordine = mFisso[4];
+        var ordine = mFisso[2];
         if (mFisso[0] == 0) {
-            braccio(dc, mSpL, mGoL, mMaL, false);
-            gamba(dc, mAnL, mGiL, mPiL, mP[13], -1, false);
-            if (ordine == 1) {
+            // tra le gambe la kettlebell sta dietro alla gamba vicina, sopra l'anca torna davanti
+            if (ordine == 1 && mKbP[1] < mAnca[1]) {
+                gamba(dc, mAnL, mGiL, mPiL, mP[13], -1, false);
+                braccio(dc, mSpL, mGoL, mMaL, false);
                 busto(dc);
                 testa(dc);
                 kettlebell(dc);
                 braccio(dc, mSpN, mGoN, mMaN, true);
                 gamba(dc, mAnN, mGiN, mPiN, mP[10], 1, true);
-            } else {
-                gamba(dc, mAnN, mGiN, mPiN, mP[10], 1, true);
-                busto(dc);
-                testa(dc);
-                if (ordine == 2) {
-                    kettlebell(dc);
-                }
-                braccio(dc, mSpN, mGoN, mMaN, true);
-                if (ordine == 0) {
-                    kettlebell(dc);
-                    presa(dc);
-                }
-            }
-        } else {
-            if (mFisso[6] == 2) {
-                busto(dc);
-                testa(dc);
-                gamba(dc, mAnL, mGiL, mPiL, 0, -1, true);
-                gamba(dc, mAnN, mGiN, mPiN, 0, 1, true);
-                braccio(dc, mSpL, mGoL, mMaL, true);
-                braccio(dc, mSpN, mGoN, mMaN, true);
-                kettlebell(dc);
-                presa(dc);
                 return;
             }
+            braccio(dc, mSpL, mGoL, mMaL, false);
+            gamba(dc, mAnL, mGiL, mPiL, mP[13], -1, false);
+            gamba(dc, mAnN, mGiN, mPiN, mP[10], 1, true);
+            busto(dc);
+            testa(dc);
+        } else if (mFisso[4] == 2) {
+            busto(dc);
+            testa(dc);
             gamba(dc, mAnL, mGiL, mPiL, 0, -1, true);
             gamba(dc, mAnN, mGiN, mPiN, 0, 1, true);
-            if (ordine == 2) {
-                kettlebell(dc);
-            }
+            braccio(dc, mSpL, mGoL, mMaL, true);
+        } else {
+            gamba(dc, mAnL, mGiL, mPiL, 0, -1, true);
+            gamba(dc, mAnN, mGiN, mPiN, 0, 1, true);
             busto(dc);
             testa(dc);
             braccio(dc, mSpL, mGoL, mMaL, true);
-            braccio(dc, mSpN, mGoN, mMaN, true);
-            if (ordine == 0) {
-                kettlebell(dc);
-                presa(dc);
-            }
         }
-    }
-
-    // Mani sopra il manico
-    function presa(dc) {
-        dc.setColor(PELLE, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(px(mMaN[0]), py(mMaN[1]), lar(3.0));
-        if (mFisso[3] == 0) {
-            dc.fillCircle(px(mMaL[0]), py(mMaL[1]), lar(3.0));
+        if (ordine == 2) {
+            kettlebell(dc);
+        }
+        braccio(dc, mSpN, mGoN, mMaN, true);
+        if (ordine != 2) {
+            kettlebell(dc);
+            mani(dc);
         }
     }
 }

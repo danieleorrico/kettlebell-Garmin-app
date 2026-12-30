@@ -8,6 +8,7 @@ import Toybox.WatchUi;
 class SchermoLavoro extends WatchUi.View {
     var mA;
     var mPagina = 0;
+    var mOra = 0;
 
     function initialize(allenamento) {
         View.initialize();
@@ -56,12 +57,33 @@ class SchermoLavoro extends WatchUi.View {
 
     function onUpdate(dc) {
         var m = mA.motore;
-        var ora = System.getTimer();
-        Tema.pulisci(dc);
         if (m.fase == Fase.FINE) {
             Riepilogo.disegna(dc, mA.voce(), true);
             return;
         }
+        Ritmo.inizia();
+        mOra = System.getTimer();
+        var riposo = m.fase == Fase.RECUPERO;
+        var voce = riposo ? m.prossimo() : m.lista[m.indice];
+        var fc = mA.frequenza();
+        // quello che cambia le scritte: tempo mostrato, fase, esercizio, giro, lato, peso, FC
+        var chiave = "lavoro|" + m.indice + "|" + tempo(m, mOra) + "|" + m.fase + "|" + voce[0] + "|" + m.giro + "|" + m.passo + "|" + mPagina
+            + "|" + (m.secondoLato() ? 1 : 0) + "|" + Memoria.peso(voce[0]) + "|" + (fc == null ? 0 : fc) + "|" + m.ripTot;
+        Fondo.disegna(dc, chiave, self);
+        if (mPagina == 0) {
+            mA.figura.disegna(dc, dc.getWidth() / 2, 317, 322, 196, mA.tempoFigura(), m.secondoLato());
+        }
+        if (m.pausa) {
+            fascia(dc, "IN PAUSA");
+        }
+        Ritmo.finisce();
+    }
+
+    // Tutto tranne la figura
+    function sfondo(dc) {
+        var m = mA.motore;
+        var ora = mOra;
+        Tema.pulisci(dc);
         var col = colore(m);
         Tema.anello(dc, m.quota(ora), col);
         if (mPagina == 1) {
@@ -74,8 +96,6 @@ class SchermoLavoro extends WatchUi.View {
 
         var riposo = m.fase == Fase.RECUPERO;
         var voce = riposo ? m.prossimo() : m.lista[m.indice];
-        mA.figura.disegna(dc, c, 317, 322, 196, mA.tempoFigura(), m.secondoLato());
-
         var ex = voce[0];
         var titolo = Es.NOMI[ex];
         if (riposo) {
@@ -84,9 +104,6 @@ class SchermoLavoro extends WatchUi.View {
         Tema.scrivi(dc, c, 345, titolo, 36, Tema.TESTO, 360);
         dettagli(dc, c, 386, m, voce, col);
         battito(dc, c, 423, 25);
-        if (m.pausa) {
-            fascia(dc, "IN PAUSA");
-        }
     }
 
     // Ripetizioni a sinistra, peso a destra con la kettlebell
@@ -161,9 +178,6 @@ class SchermoLavoro extends WatchUi.View {
         casella(dc, 134, 340, "tempo", Tema.mmss(m.trascorso(ora)));
         var fc = mA.frequenza();
         casella(dc, 320, 340, "FC", fc == null ? "--" : fc.toString());
-        if (m.pausa) {
-            fascia(dc, "IN PAUSA");
-        }
     }
 
     function casella(dc, x, y, etichetta, valore) {

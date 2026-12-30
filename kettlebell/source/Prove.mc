@@ -40,6 +40,30 @@ function provaAnimazioni(logger) {
     return true;
 }
 
+// Le animazioni non devono avere scatti: tra due istanti vicini mani, palla e testa
+// si spostano poco, anche quando il ciclo ricomincia.
+(:test)
+function provaMovimento(logger) {
+    for (var ex = 0; ex < Es.QUANTI; ex++) {
+        var f = new Figura(ex);
+        f.calcola(f.mTot - 20);
+        var px = f.mKbP[0];
+        var py = f.mKbP[1];
+        var massimo = 0.0;
+        for (var t = 0; t < f.mTot; t += 20) {
+            f.calcola(t);
+            var d = (f.mKbP[0] - px).abs() + (f.mKbP[1] - py).abs();
+            if (d > massimo) {
+                massimo = d;
+            }
+            px = f.mKbP[0];
+            py = f.mKbP[1];
+        }
+        Test.assertMessage(massimo < 12.0, "scatto nell'esercizio " + ex + ": " + massimo);
+    }
+    return true;
+}
+
 (:test)
 function provaLibreria(logger) {
     var tela = Attrezzi.tela();

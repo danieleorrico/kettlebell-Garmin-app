@@ -1,6 +1,6 @@
 # Kettlebell per Forerunner 965
 
-Versione 1.1.0 del 30/12/2026. Compilata con l'SDK Garmin 9.3.0 e provata nel simulatore ufficiale del Forerunner 965. **Non ancora provata sull'orologio vero.**
+Versione 1.2.0 del 30/12/2026. Compilata con l'SDK Garmin 9.3.0 e provata nel simulatore ufficiale del Forerunner 965. La 1.1.0 è stata provata anche sull'orologio: le animazioni non andavano bene e la 1.2.0 le rifà. **La 1.2.0 non è ancora stata provata sull'orologio.**
 
 ## Installazione
 
@@ -100,5 +100,6 @@ Sono i 23 che il profilo FIT ufficiale di Garmin chiama "kettlebell". Garmin non
 
 ## Modifiche
 
+- 1.2.0 (30/12/2026): animazioni rifatte per tutti i 23 esercizi. Braccia e gambe con articolazioni naturali, kettlebell nella posizione giusta in ogni fase, croci viste dall'alto, movimento senza scatti tra una fase e l'altra. Schermo più leggero: le scritte si ridisegnano solo quando cambiano e il ritmo dei fotogrammi si adatta all'orologio. In Impostazioni c'è "Fluidità", con i millisecondi per fotogramma.
 - 1.1.0 (30/12/2026): prima versione compilata; caratteri più grandi, riepilogo più arioso.
 - 1.0.0 (30/12/2026): prima stesura, non compilata.
