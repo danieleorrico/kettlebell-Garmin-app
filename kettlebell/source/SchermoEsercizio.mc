@@ -48,7 +48,7 @@ class SchermoEsercizio extends WatchUi.View {
         var ms = Memoria.attiva("animazioni") ? System.getTimer() : 700;
         // gli esercizi per lato si alternano: due cicli a destra, due a sinistra
         var specchio = Es.perLato(ex) && (ms / (mFigura.mTot * 2)) % 2 == 1;
-        mFigura.disegna(dc, dc.getWidth() / 2, 297, 330, 180, ms, specchio);
+        mFigura.disegna(dc, dc.getWidth() / 2, 304, ms, specchio);
         Ritmo.finisce();
     }
 

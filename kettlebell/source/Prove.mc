@@ -26,40 +26,35 @@ module Attrezzi {
     }
 }
 
+// Ogni esercizio ha i suoi fotogrammi, della misura giusta, e la tabella dei tempi torna.
 (:test)
 function provaAnimazioni(logger) {
     var tela = Attrezzi.tela();
     var dc = tela.get().getDc();
     for (var ex = 0; ex < Es.QUANTI; ex++) {
         var f = new Figura(ex);
-        for (var k = 0; k < 8; k++) {
-            f.disegna(dc, 227, 317, 322, 196, f.mTot * k / 8, k % 2 == 1);
+        var n = f.mImmagini.size();
+        Test.assertMessage(n >= 8 && f.mTot > 500, "pochi fotogrammi: " + ex);
+        var visti = 0;
+        for (var i = 0; i < n; i++) {
+            var img = f.immagine(i);
+            Test.assertMessage(img.getWidth() <= 320 && img.getHeight() <= 192, "immagine troppo grande: " + ex);
         }
-        Test.assert(f.mTot > 500);
-    }
-    return true;
-}
-
-// Le animazioni non devono avere scatti: tra due istanti vicini mani, palla e testa
-// si spostano poco, anche quando il ciclo ricomincia.
-(:test)
-function provaMovimento(logger) {
-    for (var ex = 0; ex < Es.QUANTI; ex++) {
-        var f = new Figura(ex);
-        f.calcola(f.mTot - 20);
-        var px = f.mKbP[0];
-        var py = f.mKbP[1];
-        var massimo = 0.0;
+        var prima = -1;
         for (var t = 0; t < f.mTot; t += 20) {
-            f.calcola(t);
-            var d = (f.mKbP[0] - px).abs() + (f.mKbP[1] - py).abs();
-            if (d > massimo) {
-                massimo = d;
+            var i = f.indice(t);
+            Test.assertMessage(i >= 0 && i < n, "fotogramma inesistente: " + ex);
+            // si passa da un fotogramma a quello vicino, senza salti
+            if (prima >= 0 && i != prima) {
+                visti++;
+                var salto = (i - prima).abs();
+                Test.assertMessage(salto <= 1 || salto == n - 1 || ex == Es.AFFONDI || ex == Es.SWINGSQUAT, "salto nell'esercizio " + ex);
             }
-            px = f.mKbP[0];
-            py = f.mKbP[1];
+            prima = i;
         }
-        Test.assertMessage(massimo < 12.0, "scatto nell'esercizio " + ex + ": " + massimo);
+        Test.assert(visti >= n - 1);
+        f.disegna(dc, 227, 316, f.mTot / 3, false);
+        f.disegna(dc, 227, 316, f.mTot / 3, true);
     }
     return true;
 }

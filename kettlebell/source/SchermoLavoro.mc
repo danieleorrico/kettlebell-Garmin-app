@@ -71,7 +71,7 @@ class SchermoLavoro extends WatchUi.View {
             + "|" + (m.secondoLato() ? 1 : 0) + "|" + Memoria.peso(voce[0]) + "|" + (fc == null ? 0 : fc) + "|" + m.ripTot;
         Fondo.disegna(dc, chiave, self);
         if (mPagina == 0) {
-            mA.figura.disegna(dc, dc.getWidth() / 2, 317, 322, 196, mA.tempoFigura(), m.secondoLato());
+            mA.figura.disegna(dc, dc.getWidth() / 2, 316, mA.tempoFigura(), m.secondoLato());
         }
         if (m.pausa) {
             fascia(dc, "IN PAUSA");
