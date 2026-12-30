@@ -38,5 +38,6 @@ This app does not replace a coach. Use a weight you can control and stop if you 
 
 ## Novità di questa versione
 
-1.2.0: animazioni rifatte, schermo più fluido.
+1.3.0: animazioni nuove con un corpo umano 3D, schermo più fluido.
+1.2.0: versione di prova, mai pubblicata.
 1.1.0: preparazione della beta, mai pubblicata.

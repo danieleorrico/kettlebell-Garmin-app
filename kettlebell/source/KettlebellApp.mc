@@ -52,7 +52,7 @@ class SchermoIniziale extends WatchUi.View {
         Ritmo.inizia();
         Fondo.disegna(dc, "casa|" + Memoria.pesoBase(), self);
         var ms = Memoria.attiva("animazioni") ? System.getTimer() : 700;
-        mFigura.disegna(dc, dc.getWidth() / 2, 326, 320, 220, ms, false);
+        mFigura.disegna(dc, dc.getWidth() / 2, 322, ms, false);
         Ritmo.finisce();
     }
 
