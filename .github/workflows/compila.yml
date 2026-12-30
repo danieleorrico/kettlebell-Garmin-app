@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   compila:
@@ -21,3 +21,13 @@ jobs:
         with:
           name: kettlebell-965
           path: uscita/
+      # L'ultima versione compilata resta pronta da scaricare nel ramo "compilata"
+      - name: Pubblica nel ramo compilata
+        if: always()
+        run: |
+          sudo chown -R "$USER" uscita
+          cd uscita
+          git init -q -b compilata
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Compilata da ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" compilata

@@ -7,13 +7,28 @@ import Toybox.Test;
 // Prove automatiche: entrano solo nella compilazione di prova (monkeyc -t), non nell'app.
 
 (:test)
-function telaProva() {
-    return Graphics.createBufferedBitmap({:width => 454, :height => 454});
+module Attrezzi {
+    function tela() {
+        return Graphics.createBufferedBitmap({:width => 454, :height => 454});
+    }
+
+    // Porta a termine una scheda con un orologio finto; restituisce il motore.
+    function corri(scheda, passoMs) {
+        var m = new Motore(scheda, 0, 10000);
+        var t = 0;
+        while (m.fase != Fase.FINE && t < 4000000) {
+            t += passoMs;
+            m.aggiorna(t);
+            m.fatto(t);
+            m.eventi = [];
+        }
+        return m;
+    }
 }
 
 (:test)
 function provaAnimazioni(logger) {
-    var tela = telaProva();
+    var tela = Attrezzi.tela();
     var dc = tela.get().getDc();
     for (var ex = 0; ex < Es.QUANTI; ex++) {
         var f = new Figura(ex);
@@ -27,7 +42,7 @@ function provaAnimazioni(logger) {
 
 (:test)
 function provaLibreria(logger) {
-    var tela = telaProva();
+    var tela = Attrezzi.tela();
     var dc = tela.get().getDc();
     for (var ex = 0; ex < Es.QUANTI; ex++) {
         var v = new SchermoEsercizio(ex);
@@ -42,33 +57,19 @@ function provaLibreria(logger) {
     return true;
 }
 
-// Porta a termine una scheda con un orologio finto; restituisce il motore.
-(:test)
-function corri(scheda, passoMs) {
-    var m = new Motore(scheda, 0, 10000);
-    var t = 0;
-    while (m.fase != Fase.FINE && t < 4000000) {
-        t += passoMs;
-        m.aggiorna(t);
-        m.fatto(t);
-        m.eventi = [];
-    }
-    return m;
-}
-
 (:test)
 function provaFormati(logger) {
     var l = [[Es.SWING, 15], [Es.REMATORE, 10]];
-    var a = corri([Fmt.AMRAP, [5, 0, 0], l], 20000);
+    var a = Attrezzi.corri([Fmt.AMRAP, [5, 0, 0], l], 20000);
     Test.assertEqual(a.trascorso(0), 300000);
-    var e = corri([Fmt.EMOM, [6, 60, 0], l], 25000);
+    var e = Attrezzi.corri([Fmt.EMOM, [6, 60, 0], l], 25000);
     Test.assertEqual(e.ripTot, 3 * 15 + 3 * 20);
-    var t = corri([Fmt.TABATA, [4, 20, 10], l], 1000);
+    var t = Attrezzi.corri([Fmt.TABATA, [4, 20, 10], l], 1000);
     Test.assertEqual(t.trascorso(0), 230000);
-    var p = corri([Fmt.PERTEMPO, [3, 0, 0], l], 30000);
+    var p = Attrezzi.corri([Fmt.PERTEMPO, [3, 0, 0], l], 30000);
     Test.assertEqual(p.ripTot, 105);
     Test.assertEqual(p.giriFatti, 3);
-    var s = corri([Fmt.SERIE, [3, 60, 0], l], 30000);
+    var s = Attrezzi.corri([Fmt.SERIE, [3, 60, 0], l], 30000);
     Test.assertEqual(s.ripTot, 105);
     return true;
 }
@@ -93,7 +94,7 @@ function provaSchede(logger) {
 // Allenamento vero: registrazione, suoni, giri, schermate, riepilogo.
 (:test)
 function provaAllenamento(logger) {
-    var tela = telaProva();
+    var tela = Attrezzi.tela();
     var dc = tela.get().getDc();
     var a = new Allenamento(0, [Fmt.PERTEMPO, [1, 0, 0], [[Es.SWING, 15], [Es.SPINTA, 8]]]);
     var v = new SchermoLavoro(a);

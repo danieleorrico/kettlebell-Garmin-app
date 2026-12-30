@@ -161,7 +161,8 @@ class MenuImpostazioni extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(voce) {
-        Memoria.scrivi(voce.getId(), voce.isEnabled());
+        var interruttore = voce as WatchUi.ToggleMenuItem;
+        Memoria.scrivi(interruttore.getId(), interruttore.isEnabled());
     }
 }
 
@@ -181,7 +182,7 @@ class MenuScelta extends WatchUi.Menu2InputDelegate {
 
     function onSelect(voce) {
         var ex = voce.getId();
-        if (voce.isChecked()) {
+        if ((voce as WatchUi.CheckboxMenuItem).isChecked()) {
             if (mScelti.indexOf(ex) < 0) {
                 mScelti.add(ex);
             }
