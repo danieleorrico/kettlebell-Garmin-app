@@ -36,7 +36,9 @@ module Finta {
     var t = 0;
     var d = 0.0f;
     function passo(c) {
-        for (var i = 0; i < 90; i++) {
+        // rallenta vicino al gel, per vedere l'avviso
+        var passi = (c.gelIn != null && c.gelIn <= 90) || (c.gelIn != null && c.gelIn > 2660) ? 8 : 90;
+        for (var i = 0; i < passi; i++) {
             t += 1;
             d += t < 5000 ? 3.42f : 3.30f;
             c.update(t, d, t < 3000 ? 160 : 168);
@@ -47,9 +49,9 @@ M
 cd /app/gara; monkeyc -f monkey.jungle -d fr965 -o /tmp/vera.prg -y /tmp/k.der -l 0
 timeout 60 monkeydo /tmp/vera.prg fr965 > $OUT/esecuzione.txt 2>&1 &
 sleep 12; fuoco; foto prima-del-via
-xdotool mousemove 72 12 click 1; sleep 1; intera menu-settings; xdotool key Escape; sleep 1
-xdotool mousemove 150 12 click 1; sleep 1; intera menu-simulation; xdotool key Escape; sleep 1
+# sfondo nero, come sul 965 durante la corsa
+xdotool mousemove 236 12 click 1; sleep 1; intera menu-campi; xdotool key Escape; sleep 1
 cd /tmp/finta; monkeyc -f monkey.jungle -d fr965 -o /tmp/finta.prg -y /tmp/k.der -l 0
-timeout 100 monkeydo /tmp/finta.prg fr965 >> $OUT/esecuzione.txt 2>&1 &
-sleep 10; for i in 1 2 3 4 5 6; do foto corsa; sleep 8; done
+timeout 120 monkeydo /tmp/finta.prg fr965 >> $OUT/esecuzione.txt 2>&1 &
+sleep 10; for i in $(seq 1 36); do foto corsa; sleep 1.7; done
 echo "messaggi del simulatore:"; cat $OUT/esecuzione.txt
