@@ -1,0 +1,18 @@
+------------------------------------------------------------------------------
+Executing test provaSchede...
+DEBUG (14:27): minuti 31, passi 24
+DEBUG (14:27): minuti 30, passi 24
+DEBUG (14:27): minuti 12, passi 18
+PASS
+------------------------------------------------------------------------------
+Executing test provaSchermate...
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+provaSchede                         PASS
+provaSchermate                      PASS
+Ran 2 tests
+
+PASSED (passed=2, failed=0, errors=0)
