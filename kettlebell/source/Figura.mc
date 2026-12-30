@@ -196,7 +196,11 @@ class Figura {
             // passo dell'affondo: il piede che si sposta si stacca da terra
             var alto = 5.0 * Math.sin(f * Math.PI);
             if (a[8] != b[8]) {
-                mP[a[8] + b[8] > 0 ? 9 : 12] += alto;
+                if (a[8] + b[8] > 0) {
+                    mP[9] = mP[9] + alto;
+                } else {
+                    mP[12] = mP[12] + alto;
+                }
             }
         }
         giunti();
