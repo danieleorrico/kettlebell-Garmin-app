@@ -99,7 +99,12 @@ class GaraField extends WatchUi.DataField {
         if (mLastGel >= 0 && mCalc.gelCount > mLastGel && !nearFinish()) {
             mGelAt = mCalc.elapsed;
             buzz(3);
-            showAlert(new GelAlert(mCalc.gelCount, mCalc.gelCarbs));
+            // Se e' gia' aperto un avviso o le impostazioni, showAlert da' errore e il campo si
+            // fermerebbe in gara: restano la vibrazione e la scritta GEL ORA.
+            try {
+                showAlert(new GelAlert(mCalc.gelCount, mCalc.gelCarbs));
+            } catch (e) {
+            }
         }
         mLastGel = mCalc.gelCount;
     }

@@ -47,5 +47,5 @@ A ogni modifica di questo ramo GitHub ricompila, prova nel simulatore Garmin e a
 
 ## Modifiche
 
-- 1.1.1 (30/12/2026): prima versione compilata; aggiunto il permesso che mancava per l'avviso gel a tutto schermo; verde più acceso su sfondo nero.
+- 1.1.1 (30/12/2026): prima versione compilata; aggiunto il permesso che mancava per l'avviso gel a tutto schermo; il campo non si blocca più se al momento del gel è aperto un altro avviso; verde più acceso su sfondo nero.
 - 1.1.0 (23/12/2026): profili separati per maratona e mezza, impostazioni dall'orologio.

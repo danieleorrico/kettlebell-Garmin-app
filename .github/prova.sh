@@ -63,6 +63,9 @@ t $U $U $I; foto mezza
 t $D $I; foto obiettivo-mezza
 t $B $U $I $B; foto tornata-maratona
 cd /tmp/finta; monkeyc -f monkey.jungle -d fr965 -o /tmp/finta.prg -y /tmp/k.der -l 0
-timeout 120 monkeydo /tmp/finta.prg fr965 >> $OUT/esecuzione.txt 2>&1 &
-sleep 10; for i in $(seq 1 40); do foto corsa; sleep 1.7; done
+timeout 200 monkeydo /tmp/finta.prg fr965 >> $OUT/esecuzione.txt 2>&1 &
+sleep 10; for i in $(seq 1 62); do foto corsa; sleep 1.7; done
+# chiude l'avviso: sotto la gara deve essere andata avanti
+c 236 12; c 262 112; foto dopo-avviso; sleep 4; foto dopo-avviso
 echo "messaggi del simulatore:"; cat $OUT/esecuzione.txt
+! grep -q "^Error" $OUT/esecuzione.txt || { echo "ERRORE DURANTE L'ESECUZIONE"; exit 1; }
