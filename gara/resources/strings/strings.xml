@@ -1,0 +1,24 @@
+<resources>
+    <strings>
+        <string id="AppName">Gara</string>
+        <string id="maratona">Maratona</string>
+        <string id="mezza">Mezza</string>
+        <string id="t_gara">Tipo di gara</string>
+        <string id="t_margine">Margine GPS (per mille)</string>
+        <string id="t_mObiettivo">Maratona: obiettivo (secondi)</string>
+        <string id="t_mTetto1">Maratona: tetto FC 1 (0 = nessuno)</string>
+        <string id="t_mFine1">Maratona: fine tratto 1 (km)</string>
+        <string id="t_mTetto2">Maratona: tetto FC 2</string>
+        <string id="t_mFine2">Maratona: fine tratto 2 (km)</string>
+        <string id="t_mTetto3">Maratona: tetto FC 3</string>
+        <string id="t_hObiettivo">Mezza: obiettivo (secondi)</string>
+        <string id="t_hTetto1">Mezza: tetto FC 1 (0 = nessuno)</string>
+        <string id="t_hFine1">Mezza: fine tratto 1 (km)</string>
+        <string id="t_hTetto2">Mezza: tetto FC 2</string>
+        <string id="t_hFine2">Mezza: fine tratto 2 (km)</string>
+        <string id="t_hTetto3">Mezza: tetto FC 3</string>
+        <string id="t_gelPrimo">Primo gel (minuti)</string>
+        <string id="t_gelOgni">Un gel ogni (minuti, 0 = niente gel)</string>
+        <string id="t_gelCarbo">Carboidrati per gel (g)</string>
+    </strings>
+</resources>

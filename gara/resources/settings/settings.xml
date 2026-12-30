@@ -1,0 +1,42 @@
+<resources>
+    <!-- Valori di partenza: si cambiano dall'orologio.
+         gara: 0 = maratona, 1 = mezza. margine 6 = il GPS misura lo 0,6% in piu'. -->
+    <properties>
+        <property id="gara" type="number">0</property>
+        <property id="margine" type="number">6</property>
+        <property id="mObiettivo" type="number">12600</property>
+        <property id="mTetto1" type="number">162</property>
+        <property id="mFine1" type="number">10</property>
+        <property id="mTetto2" type="number">165</property>
+        <property id="mFine2" type="number">30</property>
+        <property id="mTetto3" type="number">0</property>
+        <property id="hObiettivo" type="number">6360</property>
+        <property id="hTetto1" type="number">0</property>
+        <property id="hFine1" type="number">5</property>
+        <property id="hTetto2" type="number">0</property>
+        <property id="hFine2" type="number">15</property>
+        <property id="hTetto3" type="number">0</property>
+        <property id="gelPrimo" type="number">45</property>
+        <property id="gelOgni" type="number">45</property>
+        <property id="gelCarbo" type="number">45</property>
+    </properties>
+    <settings>
+        <setting propertyKey="@Properties.gara" title="@Strings.t_gara"><settingConfig type="list"><listEntry value="0">@Strings.maratona</listEntry><listEntry value="1">@Strings.mezza</listEntry></settingConfig></setting>
+        <setting propertyKey="@Properties.margine" title="@Strings.t_margine"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.mObiettivo" title="@Strings.t_mObiettivo"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.mTetto1" title="@Strings.t_mTetto1"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.mFine1" title="@Strings.t_mFine1"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.mTetto2" title="@Strings.t_mTetto2"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.mFine2" title="@Strings.t_mFine2"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.mTetto3" title="@Strings.t_mTetto3"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.hObiettivo" title="@Strings.t_hObiettivo"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.hTetto1" title="@Strings.t_hTetto1"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.hFine1" title="@Strings.t_hFine1"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.hTetto2" title="@Strings.t_hTetto2"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.hFine2" title="@Strings.t_hFine2"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.hTetto3" title="@Strings.t_hTetto3"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.gelPrimo" title="@Strings.t_gelPrimo"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.gelOgni" title="@Strings.t_gelOgni"><settingConfig type="numeric"/></setting>
+        <setting propertyKey="@Properties.gelCarbo" title="@Strings.t_gelCarbo"><settingConfig type="numeric"/></setting>
+    </settings>
+</resources>
