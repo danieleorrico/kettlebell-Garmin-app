@@ -1,16 +1,18 @@
 # Kettlebell per Forerunner 965
 
-Versione 1.0.0 del 30/12/2026.
-**Il codice non è ancora stato compilato con l'SDK Garmin né provato sull'orologio.** Sintassi, calcoli, menu e schermate sono stati provati in un simulatore scritto apposta.
+Versione 1.1.0 del 30/12/2026. Compilata con l'SDK Garmin 9.3.0 e provata nel simulatore ufficiale del Forerunner 965. **Non ancora provata sull'orologio vero.**
 
 ## Installazione
 
-1. Sul Mac apri **Connect IQ SDK Manager** (dal sito sviluppatori Garmin), scarica l'ultimo SDK e il dispositivo **Forerunner 965**. Se l'hai già fatto per Gara o Mattina, salta questo punto. Serve Java.
-2. Nel Terminale entra in questa cartella e lancia `./compila.sh`. Usa la stessa chiave delle altre app.
-3. Chiudi Garmin Express, collega l'orologio e copia `pronte/kettlebell.prg` in `GARMIN/APPS` (sul Mac con OpenMTP).
-4. Scollega. L'app è nell'elenco attività.
+1. Scarica `kettlebell.prg` dal ramo [compilata](../../tree/compilata): apri il file e premi "Download raw file".
+2. Collega l'orologio via USB al computer e copia il file in `GARMIN/APPS`. Il Mac non mostra l'orologio nel Finder: chiudi Garmin Express e usa OpenMTP.
+3. Scollega. L'app "Kettlebell" è nell'elenco delle attività.
 
-Se il compilatore dà errore, incolla il testo a Claude.
+Per togliere l'app basta cancellare il file da `GARMIN/APPS`.
+
+## Compilazione
+
+A ogni modifica del ramo `main` GitHub ricompila l'app, la prova nel simulatore Garmin e aggiorna il ramo `compilata`, con le schermate e gli esiti. Usa l'immagine [matco/connectiq-tester](https://github.com/matco/connectiq-tester), mantenuta dalla comunità. Con l'SDK Garmin installato sul Mac si può anche usare `./compila.sh`.
 
 ## Tasti durante l'allenamento
 
@@ -98,4 +100,5 @@ Sono i 23 che il profilo FIT ufficiale di Garmin chiama "kettlebell". Garmin non
 
 ## Modifiche
 
-- 1.0.0 (30/12/2026): prima versione.
+- 1.1.0 (30/12/2026): prima versione compilata; caratteri più grandi, riepilogo più arioso.
+- 1.0.0 (30/12/2026): prima stesura, non compilata.

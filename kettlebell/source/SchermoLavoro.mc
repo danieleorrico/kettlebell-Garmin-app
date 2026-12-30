@@ -1,3 +1,4 @@
+import Toybox.Attention;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
@@ -324,10 +325,8 @@ class MenuFine extends WatchUi.Menu2InputDelegate {
 // Salva e torna alla scheda da cui si era partiti.
 function chiudiSalvando(allenamento) {
     allenamento.salva();
+    allenamento.avvisa(Attention.TONE_STOP, 70, 250);
     WatchUi.popView(WatchUi.SLIDE_DOWN);
-    if (WatchUi has :showToast) {
-        WatchUi.showToast("Salvato", null);
-    }
 }
 
 function chiediElimina(allenamento) {
