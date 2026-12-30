@@ -1,104 +1,32 @@
-# Kettlebell per Forerunner 965
+# Kettlebell, versione beta per lo store Garmin
 
-Versione 1.1.0 del 30/12/2026. Compilata con l'SDK Garmin 9.3.0 e provata nel simulatore ufficiale del Forerunner 965. **Non ancora provata sull'orologio vero.**
+Stesso codice del ramo `main`, con nome e identificativo diversi: Garmin chiede un id separato per la beta. Sull'orologio compare come "Kettlebell beta". Uso e tasti sono spiegati nel [README di main](../main/README.md).
 
-## Installazione
+## Una volta sola: la chiave di firma
 
-1. Scarica `kettlebell.prg` dal ramo [compilata](../../tree/compilata): apri il file e premi "Download raw file".
-2. Collega l'orologio via USB al computer e copia il file in `GARMIN/APPS`. Il Mac non mostra l'orologio nel Finder: chiudi Garmin Express e usa OpenMTP.
-3. Scollega. L'app "Kettlebell" è nell'elenco delle attività.
+Tutti gli aggiornamenti vanno firmati con la stessa chiave. **Se si perde, l'app pubblicata non si può più aggiornare**, nemmeno chiedendo a Garmin. Non va mai messa nel repo.
 
-Per togliere l'app basta cancellare il file da `GARMIN/APPS`.
+1. Nel Terminale del Mac:
 
-## Compilazione
+   ```
+   K=~/.garmin_developer_key.der; [ -f $K ] || openssl genrsa 4096 | openssl pkcs8 -topk8 -outform DER -nocrypt -out $K; chmod 600 $K; base64 -i $K | pbcopy
+   ```
 
-A ogni modifica del ramo `main` GitHub ricompila l'app, la prova nel simulatore Garmin e aggiorna il ramo `compilata`, con le schermate e gli esiti. Usa l'immagine [matco/connectiq-tester](https://github.com/matco/connectiq-tester), mantenuta dalla comunità. Con l'SDK Garmin installato sul Mac si può anche usare `./compila.sh`.
+   Crea la chiave, se non c'è già, e la copia negli appunti.
+2. Su GitHub: Settings > Secrets and variables > Actions > New repository secret. Nome `CHIAVE_GARMIN`, valore: incolla.
+3. Fai una copia del file `.garmin_developer_key.der` in un posto sicuro, per esempio il gestore delle password.
+4. Actions > Compila beta > Run workflow, scegliendo il ramo `beta`.
 
-## Tasti durante l'allenamento
+Alla fine il pacchetto `kettlebell-beta.iq` è nel ramo [beta-compilata](../../tree/beta-compilata). Senza il segreto la compilazione gira lo stesso, ma il pacchetto non viene pubblicato.
 
-| Tasto | Cosa fa |
-|---|---|
-| START | serie fatta, si passa oltre. In Serie salta anche il recupero. In Tabata e Intervalli mette in pausa |
-| SU / GIÙ | alterna animazione e dati |
-| BACK o SU tenuto premuto | pausa: riprendi, annulla ultima serie, salta, cambia peso, termina, elimina |
+## Caricamento
 
-Il tocco sullo schermo è ignorato: con la kettlebell appoggiata al polso partirebbe da solo. Si attiva da Impostazioni > Tocco come START.
+1. Vai su [Submit an App](https://developer.garmin.com/connect-iq/submit-an-app) ed entra con il tuo account Garmin.
+2. Carica `kettlebell-beta.iq` e spunta **Beta App**.
+3. Testi e immagini sono nella cartella [store](store).
+4. Dopo l'invio, scarica la beta dal pannello sviluppatore sul sito: dall'app del telefono potrebbe non comparire.
+5. Quando funziona, cancella `kettlebell.prg` da `GARMIN/APPS`, altrimenti sull'orologio restano due app. Pesi e storico non passano dall'una all'altra.
 
-## Formati
+## Passaggio alla versione pubblica
 
-| Formato | Come funziona | Si regola |
-|---|---|---|
-| AMRAP | più giri possibile nel tempo | 1-60 min |
-| EMOM | un esercizio a intervallo; START quando hai finito, poi riposi fino al successivo | 4-60 min, ogni 30-180 s |
-| Tabata | 20 s lavoro, 10 s pausa | giri, lavoro, pausa |
-| Intervalli | 40 s lavoro, 20 s pausa | giri, lavoro, pausa |
-| Per tempo | finisci i giri prima che puoi | giri |
-| Serie | tutte le serie di un esercizio, poi il successivo | serie, recupero |
-
-- Nell'EMOM, se non premi START, a fine intervallo le ripetizioni contano come fatte.
-- In Tabata e Intervalli non si contano ripetizioni e chili. Per gli esercizi a un braccio l'orologio vibra a metà: cambia lato.
-- AMRAP e Per tempo mostrano a fine allenamento il risultato della volta scorsa.
-
-## Routine pronte
-
-| Routine | Formato | Esercizi |
-|---|---|---|
-| Corpo intero | AMRAP 15 min | swing 15, goblet squat 12, rematore 10+10, spinta sopra la testa 8+8 |
-| Spalle e braccia | Serie 3x, 60 s | spinta 8+8, rematore 12+12, distensioni 12+12, curl 10+10 |
-| Gambe e glutei | Serie 3x, 60 s | goblet squat 15, stacco a una gamba 10+10, affondi 16, sumo squat 15 |
-| Core | Intervalli 40/20, 3 giri | russian twist, sit-up, windmill, alzate delle gambe |
-| Motore | EMOM 12 min | swing 20, goblet squat 12, swing a un braccio 8+8 |
-| Tabata swing | Tabata, 4 giri | swing, goblet squat |
-| Potenza | EMOM 10 min | strappo 6+6, swing con presa e squat 8 |
-| Sfida 100 swing | Per tempo, 5 giri | swing 20, affondi 10 |
-| Tecnica di base | Serie 2x, 45 s | stacco 10, squat 10, swing 10, spinta 5+5, camminata 20+20 passi |
-| Tutti i 23 | Intervalli 30/15 | uno per ogni esercizio, 17 min |
-
-Ogni routine si può cambiare (formato, durata, ripetizioni, esercizi) e l'app se lo ricorda; "Ripristina" torna all'originale. Ci sono anche tre routine tue: spunta gli esercizi nell'ordine in cui vuoi farli.
-
-## Peso
-
-- **Peso kettlebell**: vale per tutto, parte da 8 kg, da 1 a 60.
-- **Peso di un esercizio**: da Ripetizioni e pesi, dalla scheda dell'esercizio o in pausa. Resta salvato e vale in tutte le routine.
-
-## Esercizi
-
-Sono i 23 che il profilo FIT ufficiale di Garmin chiama "kettlebell". Garmin non permette alle app di usare le sue animazioni: queste sono disegnate da zero.
-
-| Nell'app | Nome Garmin |
-|---|---|
-| Swing a due mani | Kettlebell Swing |
-| Swing a un braccio | Single Arm Kettlebell Swing |
-| Swing sopra la testa | Kettlebell Swing Overhead |
-| Swing, presa e squat | Kettlebell Swing with Flip to Squat |
-| Stacco | Kettlebell Deadlift |
-| Stacco sumo | Kettlebell Sumo Deadlift |
-| Stacco a una gamba | Kettlebell Single Leg Deadlift |
-| Da terra a mensola | Kettlebell Floor to Shelf |
-| Goblet squat | Kettlebell Goblet Squat |
-| Squat | Kettlebell Squat |
-| Sumo squat | Kettlebell Sumo Squat |
-| Affondi alternati | Alternating Kettlebell Lunge |
-| Rematore | Kettlebell Row |
-| Spinta sopra la testa | Kettlebell Overhead Press |
-| Distensioni a terra | Kettlebell Chest Press |
-| Croci a terra | Kettlebell Flye |
-| Curl bicipiti | Kettlebell Biceps Curl |
-| Strappo a un braccio | Single Arm Kettlebell Snatch |
-| Windmill | Kettlebell Windmill |
-| Russian twist | Kettlebell Russian Twist |
-| Sit-up | Kettlebell Sit-up |
-| Alzate delle gambe | Kettlebell Leg Raises |
-| Camminata overhead | Kettlebell Overhead Carry |
-
-## Cosa finisce su Garmin Connect
-
-- L'attività con frequenza cardiaca e calorie: Forza per il formato Serie, HIIT per tutti gli altri. Un giro per ogni serie e per ogni recupero.
-- Esercizio, ripetizioni, peso e volume sono scritti nel file come campi aggiuntivi. Garmin Connect di norma li mostra solo per le app dello store, quindi potresti non vederli. Sull'orologio restano in Storico (ultimi 30).
-- Le app non possono compilare la tabella delle serie di Garmin né segnare i muscoli allenati.
-- "Annulla ultima serie" corregge i totali, non il giro già scritto nel file.
-
-## Modifiche
-
-- 1.1.0 (30/12/2026): prima versione compilata; caratteri più grandi, riepilogo più arioso.
-- 1.0.0 (30/12/2026): prima stesura, non compilata.
+Si pubblica dal codice di `main`, che ha il suo id, senza spuntare "Beta App".

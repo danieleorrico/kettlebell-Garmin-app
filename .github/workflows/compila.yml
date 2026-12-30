@@ -1,8 +1,8 @@
-name: Compila
+name: Compila beta
 
 on:
   push:
-    branches: [main]
+    branches: [beta]
   workflow_dispatch:
 
 permissions:
@@ -14,20 +14,34 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      # La chiave di firma sta solo nei segreti di GitHub (CHIAVE_GARMIN, in base64), mai nel codice
+      - name: Prepara la chiave
+        env:
+          CHIAVE: ${{ secrets.CHIAVE_GARMIN }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/chiave"
+          if [ -n "$CHIAVE" ]; then
+            printf '%s' "$CHIAVE" | base64 -d > "$RUNNER_TEMP/chiave/chiave.der"
+            openssl pkey -inform DER -in "$RUNNER_TEMP/chiave/chiave.der" -noout || { echo "La chiave nel segreto CHIAVE_GARMIN non è valida"; exit 1; }
+          fi
       - name: Compila e prova
-        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash ghcr.io/matco/connectiq-tester:latest /app/.github/prova.sh
+        run: docker run --rm -v "$PWD:/app" -v "$RUNNER_TEMP/chiave:/chiave:ro" -w /app --entrypoint /bin/bash ghcr.io/matco/connectiq-tester:latest /app/.github/prova.sh
+      - name: Cancella la chiave
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/chiave"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: kettlebell-965
+          name: kettlebell-beta
           path: uscita/
-      # L'ultima versione compilata resta pronta da scaricare nel ramo "compilata"
-      - name: Pubblica nel ramo compilata
+      # L'ultima versione compilata resta pronta da scaricare nel ramo "beta-compilata"
+      - name: Pubblica nel ramo beta-compilata
         if: always()
         run: |
           sudo chown -R "$USER" uscita
           cd uscita
-          git init -q -b compilata
+          git init -q -b beta-compilata
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Compilata da ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" compilata
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" beta-compilata

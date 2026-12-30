@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="1">
-    <iq:application entry="KettlebellApp" id="7C3E9A1F5B2D4E68A0C4D17F93B6E25A" launcherIcon="@Drawables.LauncherIcon" minSdkVersion="4.2.1" name="@Strings.AppName" type="watch-app">
+    <iq:application entry="KettlebellApp" id="45F7257918FC424D9F93B17D6565B093" launcherIcon="@Drawables.LauncherIcon" minSdkVersion="4.2.1" name="@Strings.AppName" type="watch-app">
         <iq:products>
             <iq:product id="fr965"/>
         </iq:products>

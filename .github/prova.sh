@@ -2,12 +2,25 @@
 # Gira dentro il contenitore con l'SDK Garmin: compila l'app, poi la prova nel simulatore ufficiale.
 cd /app/kettlebell
 OUT=/app/uscita; mkdir -p $OUT
-openssl genrsa -out /tmp/k.pem 4096 2>/dev/null && openssl pkcs8 -topk8 -inform PEM -outform DER -in /tmp/k.pem -out /tmp/k.der -nocrypt
+if [ -s /chiave/chiave.der ]; then
+  FISSA=si; cp /chiave/chiave.der /tmp/k.der
+else
+  FISSA=no; openssl genrsa -out /tmp/k.pem 4096 2>/dev/null && openssl pkcs8 -topk8 -inform PEM -outform DER -in /tmp/k.pem -out /tmp/k.der -nocrypt
+fi
 echo "== compilazione"
 mkdir -p /tmp/fuori
 monkeyc -f monkey.jungle -d fr965 -o /tmp/fuori/kettlebell.prg -y /tmp/k.der -r -l 0 -w 2>&1 | tee $OUT/compilazione.txt
 cp /tmp/fuori/kettlebell.prg $OUT/ || { echo "COMPILAZIONE NON RIUSCITA"; exit 1; }
-ls -l $OUT/kettlebell.prg
+mv $OUT/kettlebell.prg $OUT/kettlebell-beta.prg; ls -l $OUT/kettlebell-beta.prg
+echo "== pacchetto per lo store"
+monkeyc -e -f monkey.jungle -o /tmp/fuori/kettlebell-beta.iq -y /tmp/k.der -r -l 0 -w 2>&1
+[ -s /tmp/fuori/kettlebell-beta.iq ] || { echo "PACCHETTO NON RIUSCITO"; exit 1; }
+if [ $FISSA = si ]; then
+  cp /tmp/fuori/kettlebell-beta.iq $OUT/; ls -l $OUT/kettlebell-beta.iq
+else
+  # con una chiave usa e getta gli aggiornamenti sullo store sarebbero impossibili: non lo pubblico
+  echo "Pacchetto creato per prova ma non pubblicato: manca il segreto CHIAVE_GARMIN."
+fi
 echo "== controllo dei tipi (solo informativo)"
 monkeyc -f monkey.jungle -d fr965 -o /tmp/tipi.prg -y /tmp/k.der -l 1 > $OUT/tipi.txt 2>&1; tail -40 $OUT/tipi.txt
 echo "== prove nel simulatore"
