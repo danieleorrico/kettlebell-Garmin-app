@@ -49,8 +49,11 @@ M
 cd /app/gara; monkeyc -f monkey.jungle -d fr965 -o /tmp/vera.prg -y /tmp/k.der -l 0
 timeout 60 monkeydo /tmp/vera.prg fr965 > $OUT/esecuzione.txt 2>&1 &
 sleep 12; fuoco; foto prima-del-via
+c() { xdotool mousemove $1 $2; sleep 0.4; xdotool click 1; sleep 1; }
+c 72 12; xdotool key Up; sleep 0.4; xdotool key Up; sleep 0.5; intera menu-fondo; xdotool key Escape Escape; sleep 1
 # sfondo nero, come sul 965 durante la corsa
-xdotool mousemove 236 12 click 1; sleep 1; intera menu-campi; xdotool key Escape; sleep 1
+c 236 12; c 280 62; intera menu-sfondo; xdotool key Escape Escape; sleep 1
+c 236 12; intera menu-avvisi; c 262 87; foto dopo-avvisi
 cd /tmp/finta; monkeyc -f monkey.jungle -d fr965 -o /tmp/finta.prg -y /tmp/k.der -l 0
 timeout 120 monkeydo /tmp/finta.prg fr965 >> $OUT/esecuzione.txt 2>&1 &
 sleep 10; for i in $(seq 1 36); do foto corsa; sleep 1.7; done
