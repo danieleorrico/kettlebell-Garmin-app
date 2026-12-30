@@ -25,7 +25,8 @@ module Tema {
         var f = mCache.get(px);
         if (f == null) {
             if (Graphics has :getVectorFont) {
-                f = Graphics.getVectorFont({:face => ["RobotoCondensedBold", "RobotoRegular"], :size => px});
+                // Garmin intende l'altezza della riga, qui px e' il corpo del carattere: rapporto 1,18
+                f = Graphics.getVectorFont({:face => ["RobotoCondensedBold", "RobotoRegular"], :size => px * 118 / 100});
             }
             if (f == null) {
                 f = riserva(px);

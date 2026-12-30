@@ -31,8 +31,9 @@ sleep 12
 W=$(xdotool search --name "CIQ Simulator" | head -1); xdotool windowfocus $W; sleep 1
 t() { for k in "$@"; do xdotool key $k; sleep 1.2; done; }
 I=Return; B=Escape; D=Down; U=Up
-xdotool mousemove 340 484; sleep 1
-t $I; foto dopo-start
+# il primo tasto serve solo a dare il fuoco alla finestra
+xdotool key $I; sleep 2; foto apertura
+t $I; foto principale
 t $I; foto routine
 t $I; foto scheda
 t $I; sleep 3; foto pronti
@@ -62,6 +63,12 @@ t $D $D $D $D $D $D $I; sleep 1; foto esercizio
 t $D; sleep 1; foto esercizio-dopo
 t $I; foto peso-esercizio
 t $B $B $B; foto principale-2
-t $D $D $I; foto storico
+t $D $D $D $D $I; foto storico
 t $I; foto storico-voce
+t $B $B $U $I; foto routine-2
+t $U $U $U $I; foto scelta
+t $D $I $D $D $I; foto scelta-fatta
+t $U $U $U $U; foto scelta-fondo
+t $I; sleep 1; foto mia
+t $D $D $D $D $I; foto mia-elenco
 echo "messaggi del simulatore:"; cat $OUT/esecuzione.txt; ls $S | wc -l
