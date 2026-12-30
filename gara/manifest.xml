@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-    <iq:application entry="GaraApp" id="3a15b63fc0dc4031967ec686c7a7785d" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.0.0" name="@Strings.AppName" type="datafield" version="1.1.0">
+    <iq:application entry="GaraApp" id="3a15b63fc0dc4031967ec686c7a7785d" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.0.0" name="@Strings.AppName" type="datafield" version="1.1.1">
         <iq:products><iq:product id="fr965"/></iq:products>
         <iq:permissions><iq:uses-permission id="DataFieldAlert"/></iq:permissions>
         <iq:languages><iq:language>ita</iq:language></iq:languages>

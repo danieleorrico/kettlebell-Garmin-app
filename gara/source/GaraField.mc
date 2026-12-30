@@ -135,6 +135,11 @@ class GaraField extends WatchUi.DataField {
         }
     }
 
+    // Verde acceso su sfondo nero, scuro su sfondo bianco
+    private function verde(fg) {
+        return fg == Graphics.COLOR_WHITE ? Graphics.COLOR_GREEN : Graphics.COLOR_DK_GREEN;
+    }
+
     private function hrColor(fg) {
         if (mCalc.cap <= 0 || mCalc.hrAvg == null) {
             return fg;
@@ -145,7 +150,7 @@ class GaraField extends WatchUi.DataField {
         if (mCalc.hrAvg > mCalc.cap - 3) {
             return Graphics.COLOR_ORANGE;
         }
-        return Graphics.COLOR_DK_GREEN;
+        return verde(fg);
     }
 
     private function gelNow() {
@@ -197,7 +202,7 @@ class GaraField extends WatchUi.DataField {
                 gapText = Config.orario(g);
             } else {
                 gapLabel = "vantaggio";
-                gapColor = Graphics.COLOR_DK_GREEN;
+                gapColor = verde(fg);
                 gapText = Config.orario(-g);
             }
         }
