@@ -50,11 +50,19 @@ cd /app/gara; monkeyc -f monkey.jungle -d fr965 -o /tmp/vera.prg -y /tmp/k.der -
 timeout 60 monkeydo /tmp/vera.prg fr965 > $OUT/esecuzione.txt 2>&1 &
 sleep 12; fuoco; foto prima-del-via
 c() { xdotool mousemove $1 $2; sleep 0.4; xdotool click 1; sleep 1; }
-c 72 12; xdotool key Up; sleep 0.4; xdotool key Up; sleep 0.5; intera menu-fondo; xdotool key Escape Escape; sleep 1
-# sfondo nero, come sul 965 durante la corsa
-c 236 12; c 280 62; intera menu-sfondo; xdotool key Escape Escape; sleep 1
-c 236 12; intera menu-avvisi; c 262 87; foto dopo-avvisi
+# sfondo nero, come sul 965 durante la corsa, e avviso a tutto schermo attivo
+c 236 12; c 280 62; c 437 87; c 236 12; c 262 87; foto nero
+# impostazioni sull'orologio: Settings > Trigger App Settings
+c 72 12; xdotool key Up; sleep 0.4; xdotool key Up; sleep 0.5; c 132 990; sleep 1; xdotool mousemove 340 484; foto impostazioni
+t $D $I; foto obiettivo
+t $U $U $I; foto obiettivo-minuti
+t $B; foto annullato
+t $D $I; foto tetto
+t $U $U $U $I; foto tetto-cambiato
+t $U $U $I; foto mezza
+t $D $I; foto obiettivo-mezza
+t $B $U $I $B; foto tornata-maratona
 cd /tmp/finta; monkeyc -f monkey.jungle -d fr965 -o /tmp/finta.prg -y /tmp/k.der -l 0
 timeout 120 monkeydo /tmp/finta.prg fr965 >> $OUT/esecuzione.txt 2>&1 &
-sleep 10; for i in $(seq 1 36); do foto corsa; sleep 1.7; done
+sleep 10; for i in $(seq 1 40); do foto corsa; sleep 1.7; done
 echo "messaggi del simulatore:"; cat $OUT/esecuzione.txt
