@@ -15,7 +15,7 @@ Tutti gli aggiornamenti vanno firmati con la stessa chiave. **Se si perde, l'app
    Crea la chiave, se non c'è già, e la copia negli appunti.
 2. Su GitHub: Settings > Secrets and variables > Actions > New repository secret. Nome `CHIAVE_GARMIN`, valore: incolla.
 3. Fai una copia del file `.garmin_developer_key.der` in un posto sicuro, per esempio il gestore delle password.
-4. Actions > Compila beta > Run workflow, scegliendo il ramo `beta`.
+4. Actions > Compila > Run workflow, scegliendo il ramo `beta`.
 
 Alla fine il pacchetto `kettlebell-beta.iq` è nel ramo [beta-compilata](../../tree/beta-compilata). Senza il segreto la compilazione gira lo stesso, ma il pacchetto non viene pubblicato.
 
