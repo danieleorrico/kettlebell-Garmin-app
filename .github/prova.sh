@@ -44,3 +44,4 @@ t $B $D $D $I
 # scheda elastici fino in fondo, saltando i recuperi
 t $D $I; for i in $(seq 1 60); do xdotool key $I; sleep 0.35; [ $((i % 6)) = 0 ] && foto elastici; done
 echo "messaggi del simulatore:"; cat $OUT/esecuzione.txt
+! grep -q "^Error" $OUT/esecuzione.txt || { echo "ERRORE DURANTE L'ESECUZIONE"; exit 1; }
