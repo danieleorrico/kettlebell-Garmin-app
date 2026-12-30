@@ -66,6 +66,8 @@ module Navigazione {
         m.addItem(new WatchUi.ToggleMenuItem("Vibrazione", null, "vibrazione", Memoria.attiva("vibrazione"), null));
         m.addItem(new WatchUi.ToggleMenuItem("Animazioni", null, "animazioni", Memoria.attiva("animazioni"), null));
         m.addItem(new WatchUi.ToggleMenuItem("Tocco come START", null, "tocco", Memoria.leggi("tocco", false), null));
+        // utile per capire se le animazioni sono troppo pesanti per l'orologio
+        m.addItem(voce("Fluidità", Ritmo.costo.toString() + " ms a fotogramma", "fluidita"));
         WatchUi.pushView(m, new MenuImpostazioni(), WatchUi.SLIDE_LEFT);
     }
 
@@ -161,6 +163,9 @@ class MenuImpostazioni extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(voce) {
+        if (voce.getId().equals("fluidita")) {
+            return;
+        }
         var interruttore = voce as WatchUi.ToggleMenuItem;
         Memoria.scrivi(interruttore.getId(), interruttore.isEnabled());
     }

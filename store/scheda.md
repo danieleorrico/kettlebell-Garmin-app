@@ -38,4 +38,5 @@ This app does not replace a coach. Use a weight you can control and stop if you 
 
 ## Novità di questa versione
 
-1.1.0: prima beta.
+1.2.0: animazioni rifatte, schermo più fluido.
+1.1.0: preparazione della beta, mai pubblicata.

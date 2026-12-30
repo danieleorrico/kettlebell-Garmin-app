@@ -20,6 +20,7 @@ class Allenamento {
     var mTimer;
     var mAnimato;
     var mGiri = 0;
+    var mPeriodo = 0;
     var mCampoEs = null;
     var mCampoRip = null;
     var mCampoKg = null;
@@ -38,7 +39,8 @@ class Allenamento {
     }
 
     function avviaTimer() {
-        mTimer.start(method(:onTimer), mAnimato ? 66 : 250, true);
+        mPeriodo = mAnimato ? Ritmo.periodo() : 250;
+        mTimer.start(method(:onTimer), mPeriodo, true);
     }
 
     function fermaTimer() {
@@ -56,6 +58,10 @@ class Allenamento {
         }
         motore.aggiorna(System.getTimer());
         smaltisci();
+        var p = Ritmo.periodo();
+        if (mAnimato && (p > mPeriodo + 15 || p < mPeriodo - 15)) {
+            avviaTimer();
+        }
         mGiri++;
         // a schermo fermo (pausa o fine) basta un aggiornamento ogni tanto
         if ((!motore.pausa && motore.fase != Fase.FINE) || mGiri % 8 == 0) {
