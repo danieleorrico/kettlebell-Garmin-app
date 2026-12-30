@@ -49,26 +49,26 @@ t $B; sleep 1; foto ripreso
 t $B $D $D $D $D; foto menu-termina
 t $I; foto fine
 t $I; foto salvato
-sleep 3; foto scheda-dopo
+sleep 7
 t $D $I; foto formati
 t $D $D $I; foto tabata-scheda
 t $U $I; sleep 13; foto tabata
 sleep 18; foto tabata-pausa
-t $B $D $D $D $D $I; foto elimina
+t $B; foto tabata-menu
+t $U $I; foto elimina
 t $D $I; foto dopo-elimina
-t $B; foto elenco
-t $B; foto principale
-t $D $D $I; foto esercizi
+t $B $B; foto principale-2
+t $D $I; sleep 1; foto esercizi
 t $D $D $D $D $D $D $I; sleep 1; foto esercizio
 t $D; sleep 1; foto esercizio-dopo
 t $I; foto peso-esercizio
-t $B $B $B; foto principale-2
+t $B $B $B; foto principale-3
 t $D $D $D $D $I; foto storico
 t $I; foto storico-voce
-t $B $B $U $I; foto routine-2
+t $B $B $B $I $I; foto routine-2
 t $U $U $U $I; foto scelta
-t $D $I $D $D $I; foto scelta-fatta
+t $I $D $D $D $I; foto scelta-fatta
 t $U $U $U $U; foto scelta-fondo
 t $I; sleep 1; foto mia
-t $D $D $D $D $I; foto mia-elenco
+t $U $U $U $I; foto mia-elenco
 echo "messaggi del simulatore:"; cat $OUT/esecuzione.txt; ls $S | wc -l

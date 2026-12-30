@@ -34,17 +34,17 @@ module Riepilogo {
         Tema.scrivi(dc, c, 50, nuovo ? "Finito" : data(v), 28, Tema.GRIGIO, 200);
         Tema.scrivi(dc, c, 88, v[1], 38, Tema.TESTO, 320);
         Tema.scrivi(dc, c, 124, Fmt.NOMI[v[2]], 28, Tema.GRIGIO, 300);
-        Tema.scrivi(dc, c, 180, risultato(v), 72, Tema.VERDE, 390);
+        Tema.scrivi(dc, c, 175, risultato(v), 70, Tema.VERDE, 390);
         if (nuovo) {
             var t = confronto(v);
             if (t.length() > 0) {
-                Tema.scrivi(dc, c, 228, t, 28, Tema.TESTO, 400);
+                Tema.scrivi(dc, c, 231, t, 28, Tema.TESTO, 400);
             }
         }
         var conta = !Fmt.aTempo(v[2]);
-        casella(dc, 96, 276, conta ? v[6].toString() : "--", "rip");
-        casella(dc, 227, 276, conta ? v[7].toString() : "--", "kg totali");
-        casella(dc, 358, 276, v[8] > 0 ? v[8].toString() : "--", "FC media");
+        casella(dc, 96, 281, conta ? v[6].toString() : "--", "rip");
+        casella(dc, 227, 281, conta ? v[7].toString() : "--", "kg totali");
+        casella(dc, 358, 281, v[8] > 0 ? v[8].toString() : "--", "FC media");
         if (v[2] == Fmt.AMRAP) {
             Tema.scrivi(dc, c, 358, "Durata " + Tema.mmss(v[3] * 1000), 28, Tema.GRIGIO, 300);
         }
