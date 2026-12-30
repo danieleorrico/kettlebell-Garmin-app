@@ -1,0 +1,12 @@
+<strings>
+    <string id="AppName">Kettlebell</string>
+    <string id="CampoEsercizio">Esercizio</string>
+    <string id="CampoRipetizioni">Ripetizioni</string>
+    <string id="CampoPeso">Peso</string>
+    <string id="CampoGiri">Giri</string>
+    <string id="CampoTotali">Ripetizioni totali</string>
+    <string id="CampoVolume">Volume</string>
+    <string id="UnitaVuota"> </string>
+    <string id="UnitaRip">rip</string>
+    <string id="UnitaKg">kg</string>
+</strings>

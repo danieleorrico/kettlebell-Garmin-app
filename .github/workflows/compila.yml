@@ -1,0 +1,23 @@
+name: Compila
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compila:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compila e prova
+        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash ghcr.io/matco/connectiq-tester:latest /app/.github/prova.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: kettlebell-965
+          path: uscita/
