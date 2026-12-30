@@ -1,0 +1,23 @@
+------------------------------------------------------------------------------
+Executing test provaMaratona...
+PASS
+------------------------------------------------------------------------------
+Executing test provaTetti...
+PASS
+------------------------------------------------------------------------------
+Executing test provaSchermate...
+PASS
+------------------------------------------------------------------------------
+Executing test provaImpostazioni...
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+provaMaratona                       PASS
+provaTetti                          PASS
+provaSchermate                      PASS
+provaImpostazioni                   PASS
+Ran 4 tests
+
+PASSED (passed=4, failed=0, errors=0)
