@@ -63,7 +63,7 @@ W1={**W0,**dict(ay=-.13,ax=-.10,az=.918,br=-42,bp=14,tr=-80,tp=26,hr=-66,hp=0,lg
 E['WINDMILL']=dict(st=dict(presa='una',dd=1,lib_ass=1),cam=(-12,6),ctr=(0,.02,1.08),lar=2.65,K=[(1500,0,W0),(450,0,W1),(1400,0,W1),(350,0,W0)])
 def tw(y,**k):return dict(ax=-.12,az=.108,bp=-28,tp=-24,ty=y,hp=-4,hy=y*.35,rx=.42,lx=.42,ry=-.10,ly=.10,rz=.07,lz=.07,rw=-4,lw=4,rp=-14,lp=-14,ka=0,fg=80,gr=30,**k)
 tC=tw(0,kx=.31,ky=0,kz=-.10);tL=tw(52,kx=.36,ky=.0,kz=-.27);tR=tw(-52,kx=.36,ky=0,kz=-.27)
-E['TWIST']=dict(st=dict(presa='corni',tor=1,spin=1,punta=0,polog=(0,0,3)),cam=(-10,17),ctr=(0,0,.42),lar=1.9,pav=(0,0,.75,.6),K=[(480,1,tR),(480,2,tC),(480,1,tL),(480,2,tC)])
+E['TWIST']=dict(terra=[(.62,-.2,0),(.62,.2,0)],dm=.12,st=dict(presa='corni',tor=1,spin=1,punta=0,polog=(0,0,3)),cam=(-10,17),ctr=(0,0,.42),lar=1.9,pav=(0,0,.75,.6),K=[(480,1,tR),(480,2,tC),(480,1,tL),(480,2,tC)])
 def si(bp,tp,hp,kz=-.10):return dict(ax=0,az=.108,bp=bp,tp=tp,hp=hp,rx=.46,lx=.46,ry=-.13,ly=.13,rw=-6,lw=6,kx=.20,ky=0,kz=kz,ka=-tp,gr=62,fg=90)
 E['SITUP']=dict(st=dict(presa='corni',tor=1),cam=(-60,10),ctr=(-.12,0,.40),lar=2.1,pav=(-.12,0,.95,.6),K=[(450,1,si(-90,-90,-82)),(650,2,si(-58,-38,-18)),(350,0,si(-10,6,8)),(600,1,si(-10,6,8)),(650,2,si(-58,-42,-24)),(300,0,si(-90,-90,-82))])
 def le(a,bp):return dict(ax=.0,az=.108,bp=bp,tp=-90,hp=-84,rgp=a,lgp=a,gap=2,kx=-1.08,ky=0,kz=.088,ka=-90,gr=90,fg=170)

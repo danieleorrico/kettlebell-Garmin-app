@@ -35,7 +35,8 @@ def quadro(nm,ts):
         q,kb=fotogramma(None,e,t);v=C.posa(q)[:13380];c=kb[0]+nz(kb[1])*.15
         P_+=[v[::7]]+[c+x*sx*.09+y*sy*.09 for sx in(-1,1) for sy in(-1,1)]
         if e.get('scaf'):P_+=[np.array([e['scaf'][0]+dx,dy,h]) for dx in(-.18,.18) for dy in(-.25,.25) for h in(0,e['scaf'][1])]
-    P_=np.vstack(P_);u=P_@x;w=P_@y;return x,y,u.min()-.03,u.max()+.03,w.min()-.05,w.max()+.032,d,float(np.median((P_@d)[P_[:,2]<.25]))
+    P_+=[np.array(t,float) for t in e.get('terra',())]
+    P_=np.vstack(P_);u=P_@x;w=P_@y;return x,y,u.min()-.03,u.max()+.03,w.min()-.05,w.max()+.032,d,e.get('dm',float(np.median((P_@d)[P_[:,2]<.25])))
 def esporta(s,nm,camp=16):
     ts,seq=piano(nm);e=E[nm];x,y,u0,u1,w0,w1,d,dm=quadro(nm,ts)
     # un po' di pavimento ai lati
