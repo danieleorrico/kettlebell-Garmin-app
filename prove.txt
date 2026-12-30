@@ -1,0 +1,27 @@
+------------------------------------------------------------------------------
+Executing test provaAnimazioni...
+PASS
+------------------------------------------------------------------------------
+Executing test provaLibreria...
+PASS
+------------------------------------------------------------------------------
+Executing test provaFormati...
+PASS
+------------------------------------------------------------------------------
+Executing test provaSchede...
+PASS
+------------------------------------------------------------------------------
+Executing test provaAllenamento...
+PASS
+
+==============================================================================
+RESULTS
+Test:                               Status:
+provaAnimazioni                     PASS
+provaLibreria                       PASS
+provaFormati                        PASS
+provaSchede                         PASS
+provaAllenamento                    PASS
+Ran 5 tests
+
+PASSED (passed=5, failed=0, errors=0)
